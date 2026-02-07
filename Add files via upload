@@ -1,0 +1,51 @@
+import os
+os.listdir()
+import pandas as pd
+
+url = "https://raw.githubusercontent.com/KunjalJethwani/StudentPerformance/master/student-mat.csv"
+df = pd.read_csv(url, sep=';')
+df.head()
+df.info()
+df.describe()
+df.columns
+import pandas as pd
+
+url = "https://raw.githubusercontent.com/KunjalJethwani/StudentPerformance/master/student-mat.csv"
+df = pd.read_csv(url, sep=';')
+df['pass_fail'] = df['G3'].apply(lambda x: 1 if x >= 10 else 0)
+df = df.drop(['G1', 'G2', 'G3'], axis=1)
+df.select_dtypes(include='object').columns
+from sklearn.preprocessing import LabelEncoder
+
+le = LabelEncoder()
+
+for col in df.select_dtypes(include='object').columns:
+    df[col] = le.fit_transform(df[col])
+df.head()
+X = df.drop('pass_fail', axis=1)
+y = df['pass_fail']
+from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+from sklearn.linear_model import LogisticRegression
+
+model = LogisticRegression(max_iter=1000)
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+from sklearn.metrics import accuracy_score, classification_report
+
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+from sklearn.tree import DecisionTreeClassifier
+
+dt_model = DecisionTreeClassifier(random_state=42)
+dt_model.fit(X_train, y_train)
+dt_pred = dt_model.predict(X_test)
+
+print("Decision Tree Accuracy:", accuracy_score(y_test, dt_pred))
+print(classification_report(y_test, dt_pred))
+import joblib
+
+joblib.dump(model, 'student_performance_model.pkl')
